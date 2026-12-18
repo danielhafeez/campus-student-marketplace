@@ -4,6 +4,7 @@ A marketplace where university students buy and sell second-hand items (textbook
 
 > **New to AWS?** Open **[START_HERE.html](START_HERE.html)** in your browser for a click-by-click beginner guide.
 
+- **Source code:** https://github.com/danielhafeez/campus-student-marketplace
 - **Video presentation:** _YouTube link here_
 - **Live demo:** _http://EC2-PUBLIC-IP (taken down after marking to save credit)_
 
@@ -149,6 +150,13 @@ The bucket stays private. The app makes **pre-signed URLs** that let a browser v
 The role follows **least privilege**: it can only put, get and delete objects under `products/` in this one bucket.
 
 > **AWS Academy Learner Lab:** you can't create roles there. Choose the existing **`LabInstanceProfile`** in Step 7 instead.
+
+> **Shortcut with AWS CloudShell:** after Step 2, Steps 3, 4a, 5 and 6 can also be done in one go.
+> Open **CloudShell** (the `>_` icon in the console's top bar), upload [deploy/aws-setup.sh](deploy/aws-setup.sh) and run
+> `bash aws-setup.sh <your-public-ip> campus-marketplace-images-<yourname>`.
+> It creates exactly the same security groups, DB subnet group, bucket and IAM role as the console steps above,
+> and everything it makes shows up in the console for screenshots.
+> The `web-sg` SSH rule also allows `18.206.107.24/29`, the EC2 Instance Connect range for us-east-1, so **Connect → EC2 Instance Connect** works from the browser.
 
 ### Step 7: Launch the EC2 web server (Compute)
 1. Open [deploy/ec2-user-data.sh](deploy/ec2-user-data.sh) and fill in the 5 values at the top: GitHub URL, RDS endpoint, DB user and password, and bucket name.

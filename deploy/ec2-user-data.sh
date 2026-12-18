@@ -54,7 +54,7 @@ chmod 640 /var/www/html/config/config.php
 # 5. Create tables in RDS (only if they don't exist yet).
 #    Done with PHP's own MySQL driver, which supports MySQL 8.4's default
 #    caching_sha2_password login (the MariaDB command-line client may not).
-DB_HOST="$DB_HOST" DB_USER="$DB_USER" DB_PASS="$DB_PASS" php -r '
+env DB_HOST="$DB_HOST" DB_USER="$DB_USER" DB_PASS="$DB_PASS" php -r '
 $pdo = new PDO("mysql:host=" . getenv("DB_HOST"), getenv("DB_USER"), getenv("DB_PASS"),
                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 if ($pdo->query("SHOW DATABASES LIKE \"campus_marketplace\"")->fetch()) {
