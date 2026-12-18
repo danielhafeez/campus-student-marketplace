@@ -17,6 +17,8 @@ S3_BUCKET="campus-marketplace-images-yourname"                   # S3 bucket nam
 AWS_REGION="us-east-1"
 
 # ---------------------------------------------------------------------
+# The log contains the DB password (set -x), so only root may read it
+install -m 600 /dev/null /var/log/marketplace-setup.log
 exec > >(tee -a /var/log/marketplace-setup.log) 2>&1
 set -euxo pipefail
 export HOME=/root COMPOSER_ALLOW_SUPERUSER=1
@@ -49,10 +51,18 @@ return [
 EOF
 chmod 640 /var/www/html/config/config.php
 
-# 5. Create tables in RDS (only if they don't exist yet)
-if ! mysql -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASS" -e "USE campus_marketplace; SELECT 1 FROM products LIMIT 1;" 2>/dev/null; then
-    mysql -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASS" < /var/www/html/database.sql
-fi
+# 5. Create tables in RDS (only if they don't exist yet).
+#    Done with PHP's own MySQL driver, which supports MySQL 8.4's default
+#    caching_sha2_password login (the MariaDB command-line client may not).
+DB_HOST="$DB_HOST" DB_USER="$DB_USER" DB_PASS="$DB_PASS" php -r '
+$pdo = new PDO("mysql:host=" . getenv("DB_HOST"), getenv("DB_USER"), getenv("DB_PASS"),
+               [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+if ($pdo->query("SHOW DATABASES LIKE \"campus_marketplace\"")->fetch()) {
+    echo "Database already exists, skipping import\n";
+} else {
+    $pdo->exec(file_get_contents("/var/www/html/database.sql"));
+    echo "Database schema imported\n";
+}'
 
 # 6. Block web access to files that must not be public
 cat > /etc/httpd/conf.d/marketplace.conf <<'EOF'
