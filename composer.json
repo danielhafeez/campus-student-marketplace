@@ -1,0 +1,9 @@
+{
+    "name": "campus/student-marketplace",
+    "description": "Campus Student Marketplace - PHP app deployed on AWS (EC2, S3, RDS, VPC)",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "aws/aws-sdk-php": "^3.300"
+    }
+}

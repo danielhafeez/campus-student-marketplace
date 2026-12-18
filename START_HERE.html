@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UKLynk Publishing Guide</title>
+<style>
+  :root {
+    --bg: #f7f8fa; --card: #ffffff; --text: #1d2330; --muted: #5b6475; --border: #dde1e8;
+    --accent: #3b5bdb; --accent-soft: #eef2ff; --warn: #9a5b00; --warn-soft: #fff6e5;
+    --ok: #1f7a4d; --ok-soft: #e8f6ee; --code: #f1f3f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --card: #1a1e26; --text: #e6e9ef; --muted: #9aa3b2; --border: #2c323d;
+      --accent: #8ea6ff; --accent-soft: #1f2640; --warn: #f0b75e; --warn-soft: #2e2615;
+      --ok: #6fd39d; --ok-soft: #16291f; --code: #232833;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 16px 80px; }
+  header h1 { margin: 0 0 4px; font-size: 30px; }
+  header p { margin: 0; color: var(--muted); }
+  nav { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin: 24px 0; }
+  nav strong { display: block; margin-bottom: 6px; }
+  nav ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  @media (max-width: 600px) { nav ol { columns: 1; } }
+  nav a { color: var(--accent); text-decoration: none; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 24px 20px; margin: 20px 0; }
+  h2 { font-size: 22px; margin: 18px 0 8px; display: flex; gap: 10px; align-items: baseline; }
+  h2 .n { background: var(--accent); color: #fff; border-radius: 999px; font-size: 14px; padding: 2px 10px; }
+  h3 { font-size: 17px; margin: 18px 0 6px; }
+  .why { color: var(--muted); font-style: italic; margin-top: 0; }
+  code { background: var(--code); padding: 1px 6px; border-radius: 5px; font: 14px Consolas, "Cascadia Mono", monospace; word-break: break-word; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 14px/1.5 Consolas, "Cascadia Mono", monospace; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  .tbl { overflow-x: auto; }
+  .note, .warn, .ok { border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+  .note { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+  .warn { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+  .ok { background: var(--ok-soft); border-left: 4px solid var(--ok); }
+  li { margin: 4px 0; }
+  .check { list-style: none; padding-left: 4px; }
+  .check li::before { content: "☐ "; color: var(--accent); }
+  input.fill { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font: 14px Consolas, monospace; }
+  footer { color: var(--muted); text-align: center; font-size: 14px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>How to publish UKLynk on AWS</h1>
+  <p>A beginner guide for putting this campus marketplace online with Amazon EC2, S3, RDS and VPC. No prior AWS experience is needed. Set aside about 2 hours.</p>
+</header>
+
+<nav>
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#what">What you are building</a></li>
+    <li><a href="#need">What you need</a></li>
+    <li><a href="#notes">Your notes sheet</a></li>
+    <li><a href="#local">Try it on your PC (optional)</a></li>
+    <li><a href="#github">Put the code on GitHub</a></li>
+    <li><a href="#budget">Protect your credit</a></li>
+    <li><a href="#vpc">Create the network (VPC)</a></li>
+    <li><a href="#sg">Create the firewalls</a></li>
+    <li><a href="#rds">Create the database (RDS)</a></li>
+    <li><a href="#s3">Create the image storage (S3)</a></li>
+    <li><a href="#iam">Give the server permission (IAM)</a></li>
+    <li><a href="#ec2">Launch the web server (EC2)</a></li>
+    <li><a href="#test">Test everything</a></li>
+    <li><a href="#cleanup">Delete everything after</a></li>
+    <li><a href="#help">When something goes wrong</a></li>
+    <li><a href="#words">Words you will see</a></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<section id="what">
+<h2><span class="n">1</span> What you are building</h2>
+<p>UKLynk is a website where students buy and sell used items. It is written in PHP and MySQL. You will put it on the internet using four AWS services:</p>
+<div class="tbl"><table>
+<tr><th>AWS service</th><th>Think of it as…</th><th>What it does here</th></tr>
+<tr><td><b>EC2</b> (Compute)</td><td>A computer you rent in the cloud</td><td>Runs the website</td></tr>
+<tr><td><b>RDS</b> (Database)</td><td>A MySQL database AWS looks after for you</td><td>Stores users and listings</td></tr>
+<tr><td><b>S3</b> (Storage)</td><td>A cloud folder for files</td><td>Stores product photos</td></tr>
+<tr><td><b>VPC</b> (Networking)</td><td>Your own private network</td><td>Connects everything, hides the database from the internet</td></tr>
+<tr><td><b>IAM</b> (Security)</td><td>Permission slips</td><td>Lets the server use S3 without passwords</td></tr>
+</table></div>
+<pre><code>Visitors ─► Internet Gateway ─► EC2 web server ─► RDS database (private)
+                                     │
+                                     └─(IAM role)─► S3 bucket (photos)</code></pre>
+</section>
+
+<!-- 2 -->
+<section id="need">
+<h2><span class="n">2</span> What you need</h2>
+<ul class="check">
+  <li>An <b>AWS account</b> with some credit. About USD 1–2 is enough if you delete everything on the same day or the next.</li>
+  <li>A free <b>GitHub account</b> (github.com).</li>
+  <li>This folder, extracted from the zip.</li>
+  <li>A browser. Chrome or Edge is fine.</li>
+</ul>
+<div class="warn"><b>Cost:</b> everything together costs about <b>USD 0.035 per hour</b> (about USD 0.85 a day) while it is running. It keeps charging until you delete it, so always do <a href="#cleanup">Step 14</a> when you finish.</div>
+<div class="note"><b>Region:</b> use <b>US East (N. Virginia) us-east-1</b> for <i>every</i> step. Check the region name at the top-right of the AWS console each time you open a new service. Resources in different regions can't see each other.</div>
+</section>
+
+<!-- 3 -->
+<section id="notes">
+<h2><span class="n">3</span> Your notes sheet</h2>
+<p class="why">You will copy these values from one step to another. Type them here as you go. This page doesn't save them, so also keep them in Notepad.</p>
+<div class="tbl"><table>
+<tr><th style="width:38%">Value</th><th>Yours</th></tr>
+<tr><td>GitHub repository URL (Step 5)</td><td><input class="fill" placeholder="https://github.com/you/campus-student-marketplace.git"></td></tr>
+<tr><td>RDS endpoint (Step 9)</td><td><input class="fill" placeholder="campus-db.xxxx.us-east-1.rds.amazonaws.com"></td></tr>
+<tr><td>RDS master password (Step 9)</td><td><input class="fill" type="password" placeholder="write it somewhere safe"></td></tr>
+<tr><td>S3 bucket name (Step 10)</td><td><input class="fill" placeholder="campus-marketplace-images-yourname"></td></tr>
+<tr><td>EC2 public IP (Step 12)</td><td><input class="fill" placeholder="54.x.x.x"></td></tr>
+</table></div>
+</section>
+
+<!-- 4 -->
+<section id="local">
+<h2><span class="n">4</span> Try it on your PC first (optional)</h2>
+<p class="why">This lets you see the website before spending any AWS credit.</p>
+<ol>
+  <li>Install <b>XAMPP</b> (apachefriends.org) and start <b>Apache</b> and <b>MySQL</b> in the XAMPP Control Panel.</li>
+  <li>Copy the <code>campus-student-marketplace</code> folder into <code>C:\xampp\htdocs\</code>.</li>
+  <li>Open <code>http://localhost/phpmyadmin</code> → <b>Import</b> → choose <code>database.sql</code> → <b>Import</b>.</li>
+  <li>Open <code>http://localhost/campus-student-marketplace/</code>.</li>
+</ol>
+<p>On your PC, photos are saved in the <code>uploads</code> folder. On AWS they go to S3 automatically. The same code does both.</p>
+</section>
+
+<!-- 5 -->
+<section id="github">
+<h2><span class="n">5</span> Put the code on GitHub</h2>
+<p class="why">When the AWS server starts, it downloads the website code from GitHub, so the code has to be there first.</p>
+<h3>Easiest way: upload in the browser</h3>
+<ol>
+  <li>On github.com click <b>+</b> (top right) → <b>New repository</b>.</li>
+  <li>Name: <code>campus-student-marketplace</code>. Choose <b>Public</b>. Click <b>Create repository</b>.</li>
+  <li>On the next page click <b>uploading an existing file</b>.</li>
+  <li>Open the <code>campus-student-marketplace</code> folder on your PC, select <b>everything inside it</b> (Ctrl + A) and drag it into the browser.</li>
+  <li>Click <b>Commit changes</b>.</li>
+</ol>
+<div class="warn">Drag the files <i>inside</i> the folder, not the folder itself. On GitHub you should see <code>index.php</code> and <code>admin/</code> straight away, not a folder called <code>campus-student-marketplace</code>.</div>
+<h3>Or with Git commands</h3>
+<pre><code>cd campus-student-marketplace
+git init
+git add .
+git commit -m "UKLynk campus marketplace"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/campus-student-marketplace.git
+git push -u origin main</code></pre>
+<p>Copy your repository URL (it ends in <code>.git</code>; find it under the green <b>Code</b> button) into your <a href="#notes">notes sheet</a>.</p>
+</section>
+
+<!-- 6 -->
+<section id="budget">
+<h2><span class="n">6</span> Protect your credit (budget alert)</h2>
+<p class="why">AWS emails you if spending goes over a limit, so a forgotten server can't use up your credit.</p>
+<ol>
+  <li>In the AWS console search bar type <b>Budgets</b> and open it.</li>
+  <li><b>Create budget</b> → <b>Use a template</b> → <b>Monthly cost budget</b>.</li>
+  <li>Amount: <b>5</b> (USD). Enter your email. Click <b>Create budget</b>.</li>
+</ol>
+</section>
+
+<!-- 7 -->
+<section id="vpc">
+<h2><span class="n">7</span> Create the network (VPC)</h2>
+<p class="why">The VPC is your private network. "Public" subnets can reach the internet (for the web server). "Private" subnets can't (for the database).</p>
+<ol>
+  <li>Search <b>VPC</b> → <b>Create VPC</b>.</li>
+  <li>Choose <b>VPC and more</b>.</li>
+  <li>Name tag auto-generation: <code>campus-marketplace</code>. IPv4 CIDR: <code>10.0.0.0/16</code>.</li>
+  <li>Number of Availability Zones: <b>2</b>. Public subnets: <b>2</b>. Private subnets: <b>2</b>.</li>
+  <li><b>NAT gateways: None</b>. <b>VPC endpoints: None</b>.</li>
+  <li>Click <b>Create VPC</b> and wait for the green success message.</li>
+  <li>Go to <b>Subnets</b> (left menu). For <b>each</b> subnet with <code>public</code> in its name: select it → <b>Actions</b> → <b>Edit subnet settings</b> → tick <b>Enable auto-assign public IPv4 address</b> → <b>Save</b>.</li>
+</ol>
+<div class="warn"><b>Don't skip "NAT gateways: None".</b> A NAT gateway costs about USD 32 a month and would use up a small credit within days.</div>
+</section>
+
+<!-- 8 -->
+<section id="sg">
+<h2><span class="n">8</span> Create the firewalls (security groups)</h2>
+<p class="why">A security group decides which traffic can reach a resource. The website is open to everyone; the database only accepts the web server.</p>
+<p>In the VPC console go to <b>Security groups</b> → <b>Create security group</b>. For both groups, pick the VPC <code>campus-marketplace-vpc</code>.</p>
+<h3>First: web-sg (for the web server)</h3>
+<div class="tbl"><table>
+<tr><th>Type</th><th>Port</th><th>Source</th></tr>
+<tr><td>HTTP</td><td>80</td><td>Anywhere-IPv4 (0.0.0.0/0)</td></tr>
+<tr><td>SSH</td><td>22</td><td>My IP</td></tr>
+</table></div>
+<h3>Second: db-sg (for the database)</h3>
+<div class="tbl"><table>
+<tr><th>Type</th><th>Port</th><th>Source</th></tr>
+<tr><td>MYSQL/Aurora</td><td>3306</td><td>Custom → type <code>web-sg</code> and pick it from the list</td></tr>
+</table></div>
+<div class="note">For db-sg the source is the <b>web-sg group itself</b>, not an IP address. This means "only servers inside web-sg can connect".</div>
+</section>
+
+<!-- 9 -->
+<section id="rds">
+<h2><span class="n">9</span> Create the database (RDS)</h2>
+<h3>9a. Subnet group</h3>
+<p class="why">Tells RDS which subnets it may use. We give it only the private ones.</p>
+<ol>
+  <li>Search <b>RDS</b> → left menu <b>Subnet groups</b> → <b>Create DB subnet group</b>.</li>
+  <li>Name <code>campus-db-subnets</code>, VPC <code>campus-marketplace-vpc</code>.</li>
+  <li>Availability Zones: tick <b>us-east-1a</b> and <b>us-east-1b</b>.</li>
+  <li>Subnets: tick only the <b>two private</b> subnets. (Not sure which ones? In the VPC console → Subnets, the names show "private".)</li>
+  <li><b>Create</b>.</li>
+</ol>
+<h3>9b. The database</h3>
+<ol>
+  <li><b>Databases</b> → <b>Create database</b> → <b>Standard create</b>.</li>
+  <li>Engine: <b>MySQL</b>. Template: <b>Free tier</b> (or <b>Sandbox</b>).</li>
+  <li>DB instance identifier: <code>campus-db</code>. Master username: <code>admin</code>.</li>
+  <li>Credentials management: <b>Self managed</b>. Type a password and <b>save it in your notes</b>. Use letters and numbers only, so it doesn't break the setup script.</li>
+  <li>Instance class: <b>db.t4g.micro</b> (or db.t3.micro).</li>
+  <li>Storage: <b>20 GiB</b>. Open <i>Additional storage configuration</i> → <b>untick</b> storage autoscaling.</li>
+  <li>Availability: <b>Single-AZ</b>.</li>
+  <li>Connectivity: VPC <code>campus-marketplace-vpc</code>, subnet group <code>campus-db-subnets</code>, <b>Public access: No</b>.</li>
+  <li>VPC security group: <b>Choose existing</b> → pick <code>db-sg</code> → remove <code>default</code> (click its ✕).</li>
+  <li>Click <b>Create database</b>. It takes 5–10 minutes. Carry on with Steps 10 and 11 while you wait.</li>
+  <li>When the status shows <b>Available</b>, click <code>campus-db</code> → <b>Connectivity &amp; security</b> → copy the <b>Endpoint</b> to your notes.</li>
+</ol>
+</section>
+
+<!-- 10 -->
+<section id="s3">
+<h2><span class="n">10</span> Create the image storage (S3)</h2>
+<ol>
+  <li>Search <b>S3</b> → <b>Create bucket</b>.</li>
+  <li>Bucket name: <code>campus-marketplace-images-</code> + your name, all lowercase, no spaces. Names must be unique across all of AWS.</li>
+  <li>Keep <b>Block all public access</b> ticked.</li>
+  <li><b>Create bucket</b>. Copy the bucket name to your notes.</li>
+</ol>
+<div class="note">The bucket stays private. The website creates temporary links that show each photo for one hour, so nobody can download everything in the bucket.</div>
+</section>
+
+<!-- 11 -->
+<section id="iam">
+<h2><span class="n">11</span> Give the server permission (IAM role)</h2>
+<p class="why">Instead of putting AWS passwords in the code, we give the server a role that lets it use only your bucket.</p>
+<ol>
+  <li>Search <b>IAM</b> → <b>Roles</b> → <b>Create role</b>.</li>
+  <li>Trusted entity: <b>AWS service</b>. Use case: <b>EC2</b>. <b>Next</b>.</li>
+  <li>Don't tick any policies. <b>Next</b>. Role name: <code>campus-marketplace-ec2-role</code>. <b>Create role</b>.</li>
+  <li>Open the role → <b>Add permissions</b> → <b>Create inline policy</b> → <b>JSON</b> tab.</li>
+  <li>Delete what's there. Open <code>deploy/s3-access-policy.json</code> from this folder in Notepad, copy it all and paste it in.</li>
+  <li>Replace <code>campus-marketplace-images-yourname</code> with <b>your bucket name</b>. Keep <code>/products/*</code> at the end.</li>
+  <li><b>Next</b> → name <code>marketplace-s3-images</code> → <b>Create policy</b>.</li>
+</ol>
+<div class="note"><b>Using AWS Academy Learner Lab?</b> It doesn't allow new roles. Skip this step and choose <b>LabInstanceProfile</b> in Step 12.</div>
+</section>
+
+<!-- 12 -->
+<section id="ec2">
+<h2><span class="n">12</span> Launch the web server (EC2)</h2>
+<h3>12a. Prepare the setup script</h3>
+<p class="why">This script runs once when the server first starts. It installs everything, downloads the code, connects to the database and starts the website, so you don't have to type any commands.</p>
+<ol>
+  <li>Open <code>deploy/ec2-user-data.sh</code> in Notepad.</li>
+  <li>Change the 5 lines near the top using your notes sheet:
+<pre><code>REPO_URL="https://github.com/YOU/campus-student-marketplace.git"
+DB_HOST="campus-db.xxxx.us-east-1.rds.amazonaws.com"
+DB_USER="admin"
+DB_PASS="your-rds-password"
+S3_BUCKET="campus-marketplace-images-yourname"</code></pre></li>
+  <li>Keep the quote marks. Don't change anything below those lines.</li>
+</ol>
+<div class="warn">Wait until the RDS database shows <b>Available</b> before launching EC2. The script creates the tables on first boot and fails if the database isn't ready.</div>
+<h3>12b. Launch</h3>
+<ol>
+  <li>Search <b>EC2</b> → <b>Launch instance</b>.</li>
+  <li>Name: <code>campus-web</code>. Image: <b>Amazon Linux 2023</b>. Instance type: <b>t3.micro</b>.</li>
+  <li>Key pair: <b>Create new key pair</b> → name <code>campus-key</code> → <b>Create</b> (a .pem file downloads; keep it).</li>
+  <li>Network settings → <b>Edit</b>:
+    <ul>
+      <li>VPC: <code>campus-marketplace-vpc</code></li>
+      <li>Subnet: one with <b>public</b> in the name</li>
+      <li>Auto-assign public IP: <b>Enable</b></li>
+      <li>Firewall: <b>Select existing security group</b> → <code>web-sg</code></li>
+    </ul></li>
+  <li>Open <b>Advanced details</b>:
+    <ul>
+      <li>IAM instance profile: <code>campus-marketplace-ec2-role</code></li>
+      <li>Scroll to the bottom → <b>User data</b>: paste your whole edited script</li>
+    </ul></li>
+  <li><b>Launch instance</b>. Wait about <b>5 minutes</b>.</li>
+  <li>Open the instance and copy its <b>Public IPv4 address</b> to your notes.</li>
+</ol>
+<div class="ok">Open <code>http://YOUR-PUBLIC-IP</code> in your browser. Type <b>http</b>, not https. If the UKLynk homepage appears, the website is online.</div>
+<h3>Want to watch the setup happen?</h3>
+<p>Select the instance → <b>Connect</b> → <b>EC2 Instance Connect</b> → <b>Connect</b>. A terminal opens in the browser. Type:</p>
+<pre><code>sudo tail -f /var/log/marketplace-setup.log</code></pre>
+<p>It's done when you see <code>=== Marketplace setup complete ===</code>. Press Ctrl + C to stop watching.</p>
+</section>
+
+<!-- 13 -->
+<section id="test">
+<h2><span class="n">13</span> Test everything</h2>
+<ol>
+  <li><b>Register</b> a student account and log in.</li>
+  <li><b>Post an item</b> with a photo. It should appear on the homepage.</li>
+  <li><b>S3 check:</b> open your bucket in the S3 console → <code>products/</code> folder. Your photo is there.</li>
+  <li><b>RDS check:</b> in the EC2 Instance Connect terminal, run the command below and enter the DB password. Your item is listed.
+<pre><code>mysql -h YOUR-RDS-ENDPOINT -u admin -p -e "SELECT id,title,price,image_path FROM campus_marketplace.products;"</code></pre></li>
+  <li><b>Private bucket check:</b> right-click a photo on the site → <i>Copy image address</i>. Paste it in a new tab, delete everything from <code>?</code> onwards and press Enter. You should see <b>AccessDenied</b>.</li>
+  <li><b>Private database check:</b> on your PC, open PowerShell and run <code>Test-NetConnection YOUR-RDS-ENDPOINT -Port 3306</code>. It should say <b>TcpTestSucceeded : False</b>.</li>
+  <li><b>Admin panel:</b> <code>http://YOUR-PUBLIC-IP/admin/login.php</code>. Username <code>admin</code>, password <code>admin123</code>.</li>
+</ol>
+</section>
+
+<!-- 14 -->
+<section id="cleanup">
+<h2><span class="n">14</span> Delete everything after</h2>
+<p class="why">AWS charges by the hour until you delete things. Do it in this order:</p>
+<ol>
+  <li><b>EC2</b>: select <code>campus-web</code> → <b>Instance state</b> → <b>Terminate</b>.</li>
+  <li><b>RDS</b>: select <code>campus-db</code> → <b>Actions</b> → <b>Delete</b> → untick "Create final snapshot", tick the acknowledgement → type <code>delete me</code>. When it's gone, delete the <code>campus-db-subnets</code> subnet group.</li>
+  <li><b>S3</b>: select the bucket → <b>Empty</b> → confirm → then <b>Delete</b>.</li>
+  <li><b>VPC</b>: select <code>campus-marketplace-vpc</code> → <b>Actions</b> → <b>Delete VPC</b>. This also removes the subnets and security groups.</li>
+  <li><b>IAM</b>: delete the role <code>campus-marketplace-ec2-role</code>.</li>
+  <li><b>EC2 → Key pairs</b>: delete <code>campus-key</code>.</li>
+  <li>The next day, check <b>Billing → Bills</b> to confirm nothing is still charging.</li>
+</ol>
+</section>
+
+<!-- 15 -->
+<section id="help">
+<h2><span class="n">15</span> When something goes wrong</h2>
+<div class="tbl"><table>
+<tr><th>What you see</th><th>What to check</th></tr>
+<tr><td>Browser spins, then "can't be reached"</td><td>Did you type <b>http://</b> (not https)? Is the instance in a <b>public</b> subnet? Does <code>web-sg</code> allow HTTP 80? Wait the full 5 minutes.</td></tr>
+<tr><td>"Database connection failed"</td><td>The endpoint or password in the script is wrong, or <code>db-sg</code> doesn't allow <code>web-sg</code>. Fix it on the server with <code>sudo nano /var/www/html/config/config.php</code>.</td></tr>
+<tr><td>Item saves but the photo doesn't</td><td>The IAM role isn't attached (EC2 → Actions → Security → Modify IAM role), or the bucket name in the policy is wrong.</td></tr>
+<tr><td>"Table doesn't exist" errors</td><td>RDS wasn't ready when EC2 started. In Instance Connect run:<br><code>mysql -h ENDPOINT -u admin -p &lt; /var/www/html/database.sql</code></td></tr>
+<tr><td>Blank page / error 500</td><td>Run <code>sudo tail -50 /var/log/marketplace-setup.log</code> and <code>sudo tail /var/log/php-fpm/www-error.log</code></td></tr>
+<tr><td>Can't find my VPC / bucket / database</td><td>Check the region at the top-right is <b>N. Virginia (us-east-1)</b>.</td></tr>
+</table></div>
+</section>
+
+<!-- 16 -->
+<section id="words">
+<h2><span class="n">16</span> Words you will see</h2>
+<div class="tbl"><table>
+<tr><td><b>Region</b></td><td>A group of AWS data centres in one area, e.g. us-east-1 in Virginia.</td></tr>
+<tr><td><b>Availability Zone (AZ)</b></td><td>One data centre inside a region, e.g. us-east-1a.</td></tr>
+<tr><td><b>Subnet</b></td><td>A smaller section of your VPC. Public subnets reach the internet; private ones don't.</td></tr>
+<tr><td><b>Internet Gateway</b></td><td>The door between your VPC and the internet.</td></tr>
+<tr><td><b>Security group</b></td><td>A firewall attached to a server or database.</td></tr>
+<tr><td><b>Endpoint</b></td><td>The address you use to connect to the RDS database.</td></tr>
+<tr><td><b>Bucket</b></td><td>A top-level folder in S3.</td></tr>
+<tr><td><b>IAM role</b></td><td>A set of permissions a server can use, with no password needed.</td></tr>
+<tr><td><b>User data</b></td><td>A script EC2 runs automatically the first time the server starts.</td></tr>
+<tr><td><b>Pre-signed URL</b></td><td>A temporary link that lets someone view one private S3 file.</td></tr>
+</table></div>
+</section>
+
+<footer>UKLynk: Campus Student Marketplace · AWS Group Project · The full report is in <code>docs/</code></footer>
+</div>
+</body>
+</html>

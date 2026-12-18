@@ -1,0 +1,14 @@
+# Secrets - never commit
+config/config.php
+.env*
+
+# Dependencies (installed with composer on the server)
+vendor/
+
+# User uploads (local dev only; on AWS images live in S3)
+uploads/*
+!uploads/README.txt
+
+.DS_Store
+Thumbs.db
+*.log
