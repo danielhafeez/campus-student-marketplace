@@ -133,7 +133,7 @@ include 'includes/header.php';
                                     </div>
                                 </td>
                                 <td><span class="badge bg-light text-dark"><?php echo e($product['category_name']); ?></span></td>
-                                <td>$<?php echo number_format($product['price'], 2); ?></td>
+                                <td>RM <?php echo number_format($product['price'], 2); ?></td>
                                 <td>
                                     <?php if ($product['status'] === 'active'): ?>
                                         <span class="badge bg-success-subtle text-success">Active</span>

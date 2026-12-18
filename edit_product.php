@@ -86,9 +86,9 @@ include 'includes/header.php';
                         <input type="text" class="form-control" id="title" name="title" value="<?php echo e($product['title']); ?>" required>
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label for="price" class="form-label">Price ($)*</label>
+                        <label for="price" class="form-label">Price (RM)*</label>
                         <div class="input-group">
-                            <span class="input-group-text">$</span>
+                            <span class="input-group-text">RM</span>
                             <input type="number" step="0.01" class="form-control" id="price" name="price" value="<?php echo e($product['price']); ?>" required>
                         </div>
                     </div>

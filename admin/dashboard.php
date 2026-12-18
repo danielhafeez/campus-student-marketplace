@@ -141,7 +141,7 @@ $recent_products = $pdo->query("SELECT p.*, u.full_name as seller
                                                 <tr>
                                                     <td><?php echo e($rp['title']); ?></td>
                                                     <td><?php echo e($rp['seller']); ?></td>
-                                                    <td>$<?php echo number_format($rp['price'], 2); ?></td>
+                                                    <td>RM <?php echo number_format($rp['price'], 2); ?></td>
                                                     <td>
                                                         <a href="delete_product.php?id=<?php echo $rp['id']; ?>" 
                                                            class="btn btn-sm btn-outline-danger"

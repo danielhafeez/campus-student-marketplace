@@ -80,7 +80,7 @@ $products = $pdo->query($query)->fetchAll();
                                                 <div class="text-muted small"><?php echo e($p['category']); ?></div>
                                             </td>
                                             <td><?php echo e($p['seller']); ?></td>
-                                            <td>$<?php echo number_format($p['price'], 2); ?></td>
+                                            <td>RM <?php echo number_format($p['price'], 2); ?></td>
                                             <td>
                                                 <?php if ($p['status'] === 'active'): ?>
                                                     <span class="badge bg-success">Active</span>

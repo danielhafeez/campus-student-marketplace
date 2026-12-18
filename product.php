@@ -51,7 +51,7 @@ include 'includes/header.php';
     
     <div class="col-md-5">
         <div class="sidebar mb-4">
-            <h2 class="text-primary mb-3">$<?php echo number_format($product['price'], 2); ?></h2>
+            <h2 class="text-primary mb-3">RM <?php echo number_format($product['price'], 2); ?></h2>
             <h3 class="mb-3"><?php echo e($product['title']); ?></h3>
             <div class="d-flex align-items-center gap-2 mb-4">
                 <span class="badge bg-light text-primary py-2 px-3"><?php echo e($product['category_name']); ?></span>

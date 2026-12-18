@@ -122,7 +122,7 @@ include 'includes/header.php';
                             <div class="card-body p-4 flex-grow-1 d-flex flex-column">
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <h5 class="card-title fw-bold text-dark mb-0 text-truncate" style="flex: 1;"><?php echo e($product['title']); ?></h5>
-                                    <span class="price-tag ms-2">$<?php echo number_format($product['price'], 2); ?></span>
+                                    <span class="price-tag ms-2">RM <?php echo number_format($product['price'], 2); ?></span>
                                 </div>
                                 <p class="card-text text-muted small mb-4 line-clamp-2"><?php echo e($product['description']); ?></p>
                                 
