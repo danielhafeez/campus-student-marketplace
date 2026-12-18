@@ -6,7 +6,7 @@ A marketplace where university students buy and sell second-hand items (textbook
 
 - **Source code:** https://github.com/danielhafeez/campus-student-marketplace
 - **Video presentation:** _YouTube link here_
-- **Live demo:** _http://EC2-PUBLIC-IP (taken down after marking to save credit)_
+- **Live demo:** http://100.58.216.254 (taken down after marking to save credit)
 
 ---
 
